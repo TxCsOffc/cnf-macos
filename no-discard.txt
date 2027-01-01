@@ -1,0 +1,5 @@
+# pixel programs Apple's compiler dies on ("Failed to encode."): their single LOD-fade discard is left out
+3a9de7cfa2c3f7b3ebc19167aa3ee531
+fc15758caa225271b4b74ab545ad2037
+a451299681326db8fa006fba68b1f6a9
+c62c90d4de4bfc8aab01b4ea8ae6e26c

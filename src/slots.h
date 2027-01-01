@@ -1,0 +1,14 @@
+#define SLOT_CheckFeatureSupport 13
+#define SLOT_CreateCommittedResource3 76
+#define SLOT_CreatePlacedResource2 77
+#define SLOT_CreateReservedResource2 78
+#define SLOT_CreateHeap 28
+#define SLOT_CreateHeap1 54
+#define SLOT_GetResourceAllocationInfo2 68
+#define SLOT_CreateCommittedResource 27
+#define SLOT_CreatePlacedResource 29
+#define SLOT_CreateReservedResource 30
+#define SLOT_CreateCommittedResource1 53
+#define SLOT_CreateReservedResource1 55
+#define SLOT_CreateCommittedResource2 69
+#define SLOT_CreatePlacedResource1 70

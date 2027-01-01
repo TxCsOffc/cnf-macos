@@ -1,0 +1,10 @@
+config.sh
+prefix/
+d3d12.dll
+*.exe
+last-run.txt
+*.log
+*.dxbc
+*.dmp
+save-*/
+.DS_Store
