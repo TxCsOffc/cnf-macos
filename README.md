@@ -17,7 +17,7 @@ cd ~ && curl -L https://github.com/TxCsOffc/cnf-macos/releases/latest/download/c
 
 The script finds your game and cnf by itself. If it doesn't: `./install.sh <cnf folder or .7z> <game folder>`. It downloads [our Wine 11.23 with FEX](https://github.com/TxCsOffc/wine-fex-macos) and installs Highball.app if it isn't there: macOS starts Windows programs only through a loader Apple has signed for, and we use that one file of it.
 
-You need macOS 27 and an M3 or newer (ray tracing).
+You need macOS 27 and an M3 or newer (ray tracing). Memory: 24 GB or more is comfortable. With 16 GB the game starts, but it takes about 13 GB even at the lowest settings, so close everything else; `./setup.sh 16gb` puts settings for it in place.
 
 ## What works
 
@@ -65,7 +65,8 @@ Not there yet: the pointer doesn't select things in the title's menus and map, t
 | D3DMetal crashes on ray tracing structures built in reserved (tiled) buffers | gives that buffer its memory at once |
 | Apple's Metal refuses mesh shaders with more than 32 KiB of output, counted by the order the outputs are declared in | rewrites the finished DXIL with a better order, and without outputs the pixel shader doesn't read (`src/meshfit.h`) |
 | Apple's shader compiler ends with "Failed to encode." on four pixel shaders | leaves out their one discard (the fade between levels of detail). This is a workaround |
-| The Mac's one memory is counted twice, as video and as system memory | reports a smaller video memory, 55 % of the Mac's, or `CNF_SHIM_VRAM_GB` |
+| cnf sets aside up to 2 GB for ray tracing structures and uses about 250 MB; D3DMetal then holds all of it | sets aside 512 MB, or 1 GB with more memory, `CNF_SHIM_RAY_MB` |
+| The Mac's one memory is counted twice, as video and as system memory | reports a smaller video memory, at most 55 % of the Mac's, or `CNF_SHIM_VRAM_GB` |
 
 ## Switches
 

@@ -12,6 +12,7 @@
 #include "mnk.h"
 static HMODULE real; static FARPROC get(const char *n) { if (!real) real = LoadLibraryExA("C:\\windows\\system32\\d3d12.dll", 0, LOAD_WITH_ALTERED_SEARCH_PATH); return real ? GetProcAddress(real, n) : 0; }
 static void note(const char *f, ...) { static int n; if (n > 400) return; n++; char p[300]; if (!GetEnvironmentVariableA("CNF_SHIM_LOG", p, sizeof p)) return; FILE *o = fopen(p, "a"); if (!o) return; va_list v; va_start(v, f); vfprintf(o, f, v); va_end(v); fclose(o); }
+#include "arena.h"
 typedef HRESULT(STDMETHODCALLTYPE *cfs)(ID3D12Device *, D3D12_FEATURE, void *, UINT); static cfs orig;
 static HRESULT STDMETHODCALLTYPE mine(ID3D12Device *d, D3D12_FEATURE f, void *p, UINT n) { HRESULT h = orig(d, f, p, n);
     if (SUCCEEDED(h) && f == D3D12_FEATURE_D3D12_OPTIONS12 && n >= sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS12)) ((D3D12_FEATURE_DATA_D3D12_OPTIONS12 *)p)->RelaxedFormatCastingSupported = TRUE; return h; }
@@ -111,7 +112,7 @@ static void fix(IUnknown *u) { ID3D12Device10 *d = 0; if (!u || FAILED(u->QueryI
     d->Release();
     static const GUID g12 = { 0x5af5c532, 0x4c91, 0x4cd0, { 0xb5, 0x41, 0x15, 0xa4, 0x05, 0x39, 0x5f, 0xc5 } }; IUnknown *e = 0; if (SUCCEEDED(u->QueryInterface(g12, (void **)&e))) { put(*(void ***)e, 80, (void *)mine_i3, (void **)&orig_i3); e->Release(); } }
 extern "C" {
-HRESULT WINAPI p_D3D12CreateDevice(IUnknown *a, D3D_FEATURE_LEVEL l, REFIID i, void **o) { auto f = (PFN_D3D12_CREATE_DEVICE)get("D3D12CreateDevice"); HRESULT h = f ? f(a, l, i, o) : E_FAIL; static LONG once; char gb[8] = ""; if (a && GetEnvironmentVariableA("CNF_SHIM_VRAM_GB", gb, 8) && atoi(gb) > 3 && !InterlockedExchange(&once, 1)) { static const GUID g3 = { 0x645967a4, 0x1392, 0x4310, { 0xa7, 0x98, 0x80, 0x53, 0xce, 0x3e, 0x93, 0xfd } }; IUnknown *x = 0; if (SUCCEEDED(a->QueryInterface(g3, (void **)&x))) { vram = (UINT64)atoi(gb) << 30; put(*(void ***)x, 14, (void *)m_qvm, (void **)&o_qvm); UINT64 z[4] = {}; m_qvm(x, 0, 0, z); note("video memory budget told: %llu MiB\n", z[0] >> 20); x->Release(); } }
+HRESULT WINAPI p_D3D12CreateDevice(IUnknown *a, D3D_FEATURE_LEVEL l, REFIID i, void **o) { auto f = (PFN_D3D12_CREATE_DEVICE)get("D3D12CreateDevice"); HRESULT h = f ? f(a, l, i, o) : E_FAIL; static LONG once; char gb[8] = ""; if (a && GetEnvironmentVariableA("CNF_SHIM_VRAM_GB", gb, 8) && atoi(gb) > 3 && !InterlockedExchange(&once, 1)) { static const GUID g3 = { 0x645967a4, 0x1392, 0x4310, { 0xa7, 0x98, 0x80, 0x53, 0xce, 0x3e, 0x93, 0xfd } }; IUnknown *x = 0; if (SUCCEEDED(a->QueryInterface(g3, (void **)&x))) { vram = (UINT64)atoi(gb) << 30; small_arena(atoi(gb), note); put(*(void ***)x, 14, (void *)m_qvm, (void **)&o_qvm); UINT64 z[4] = {}; m_qvm(x, 0, 0, z); note("video memory budget told: %llu MiB\n", z[0] >> 20); x->Release(); } }
     if (SUCCEEDED(h) && o) fix((IUnknown *)*o); { static LONG once; if (SUCCEEDED(h) && o && !InterlockedExchange(&once, 1)) mnk::start(note); } return h; }
 HRESULT WINAPI p_D3D12GetDebugInterface(REFIID i, void **o) { auto f = (HRESULT(WINAPI *)(REFIID, void **))get("D3D12GetDebugInterface"); return f ? f(i, o) : E_NOINTERFACE; }
 HRESULT WINAPI p_D3D12GetInterface(REFCLSID c, REFIID i, void **o) { auto f = (HRESULT(WINAPI *)(REFCLSID, REFIID, void **))get("D3D12GetInterface"); return f ? f(c, i, o) : E_NOINTERFACE; }
