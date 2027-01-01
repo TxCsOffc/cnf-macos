@@ -25,7 +25,7 @@ cp config.example.sh config.sh   # then set the folders in it
 ./stop.sh                        # if it hangs
 ```
 
-`setup.sh` adds two files to the cnf build's `bin` folder, `d3d12.dll` and `no-discard.txt`. `cnf.exe` and the game's files are not changed. To undo, delete those two files and the `prefix` folder here; your cnf saves and settings are in `prefix`.
+`setup.sh` adds three files to the cnf build's `bin` folder: `d3d12.dll`, `no-discard.txt` and `mouse-keyboard.ini`. `cnf.exe` and the game's files are not changed. To undo, delete those three files and the `prefix` folder here; your cnf saves and settings are in `prefix`.
 
 `cage.sb` keeps cnf and Wine off the network and out of your documents, and lets them write only to this folder, the build's `logs` and the system's caches.
 
@@ -40,6 +40,27 @@ cp config.example.sh config.sh   # then set the folders in it
 | Apple's shader compiler ends with "Failed to encode." on four pixel shaders | leaves out their one discard (the fade between levels of detail). This is a workaround |
 | The Mac's one memory is counted twice, as video and as system memory | reports a smaller video memory, 55 % of the Mac's, or `CNF_SHIM_VRAM_GB` |
 
+## Mouse and keyboard
+
+The DLL makes the keys a fourth XInput pad and adds the mouse to the title's own camera, 1:1 and without the stick's curve. It comes in with the first key you press, so a pad alone works as before; cnf follows whichever you used last.
+
+| | On foot | In a car |
+| --- | --- | --- |
+| W A S D | move | accelerate, brake, steer |
+| Mouse | look | look |
+| Left, right button | shoot, aim | shoot, nothing |
+| Shift | run | lean forward |
+| Space | jump | handbrake |
+| Ctrl | crouch | lean back |
+| F | get in | get out |
+| R, Q, E, Tab | reload, cover, D-pad right, weapon wheel | the same buttons |
+| N | | horn |
+| V, Esc | camera, pause | the same |
+
+In menus: the arrows or W A S D, Enter or the left button to choose, Backspace or the right button to go back, the wheel for up and down. Change the keys and the sensitivity in `mouse-keyboard.ini`, beside `cnf.exe`.
+
+Not there yet: the pointer doesn't select things in the title's menus and map, the buttons shown on the screen are a pad's, and headlights have no key. The camera part needs title build 1.0.2.1; with another one the keys work and the mouse doesn't.
+
 ## Switches
 
 | Variable | Effect |
@@ -47,6 +68,7 @@ cp config.example.sh config.sh   # then set the folders in it
 | `CNF_CARD=nv` | shows cnf an NVIDIA card: DLSS, which Apple's bridge passes on to MetalFX. Ray Reconstruction doesn't work with these files |
 | `CNF_SHIM_LOG='t:\logs\shim.log'` | writes what the DLL did |
 | `CNF_SHIM_VRAM_GB=20` | video memory cnf may use |
+| `CNF_SHIM_MNK=0` | no mouse and keyboard; `2` writes every change of the pad to the log |
 | `CNF_SHIM_SWAP=0` | ignores the shaders in `bin\swap` |
 | `MTL_HUD_ENABLED=1` | Apple's performance display |
 
@@ -60,4 +82,4 @@ A compute shader in the build's `bin\swap`, named by the first 16 digits of the 
 
 ## Licence
 
-GPL-3.0. The rule by which Apple counts a mesh shader's outputs comes from VODKA (GPL-3.0).
+GPL-3.0. From VODKA (GPL-3.0): the rule by which Apple counts a mesh shader's outputs, and what the mouse and keyboard need to know of the title, which VODKA has from Darner, `CNF-Mouse-Keyboard`, `Night6767/NativeKeyboardandMouse` and `larpcity/larp`.
