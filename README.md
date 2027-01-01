@@ -44,22 +44,30 @@ cp config.example.sh config.sh   # then set the folders in it
 
 The DLL makes the keys a fourth XInput pad and adds the mouse to the title's own camera, 1:1 and without the stick's curve. It comes in with the first key you press, so a pad alone works as before; cnf follows whichever you used last.
 
+The keys are those of GTA V for PC. A key stands for one of the title's own actions ("sprint", "horn"), and the DLL asks the title which button of a pad that action is on, so they hold for each of its controller schemes.
+
 | | On foot | In a car |
 | --- | --- | --- |
 | W A S D | move | accelerate, brake, steer |
-| Mouse | look | look |
-| Left, right button | shoot, aim | shoot, nothing |
-| Shift | run | lean forward |
+| Mouse | look | look; the camera goes back behind the car 2.5 s after the mouse stops |
+| Left button | shoot | shoot |
+| Right button | aim | |
+| Shift, Ctrl | sprint, crouch | lean forward, back |
 | Space | jump | handbrake |
-| Ctrl | crouch | lean back |
 | F | get in | get out |
-| R, Q, E, Tab | reload, cover, D-pad right, weapon wheel | the same buttons |
-| N | | horn |
-| V, Esc | camera, pause | the same |
+| E | interact | horn |
+| Q | cover | radio and vehicle menu |
+| R | reload | cinematic camera, while held |
+| H, X | X: other shoulder | headlights, duck |
+| G | throw, detonate | |
+| Tab | weapon wheel, the mouse points | the same |
+| C, V | look behind, next camera | the same |
+| M, Esc | map, pause | the same |
+| Arrows | the D-pad (up: phone) | the same |
 
-In menus: the arrows or W A S D, Enter or the left button to choose, Backspace or the right button to go back, the wheel for up and down. Change the keys and the sensitivity in `mouse-keyboard.ini`, beside `cnf.exe`.
+In menus: the arrows or W A S D, Enter or the left button to choose, Backspace or the right button to go back, Q and E for the tabs, the wheel for up and down. Change the keys, the speed of the mouse and the camera's wait in `mouse-keyboard.ini`, beside `cnf.exe`; it is read again while you play.
 
-Not there yet: the pointer doesn't select things in the title's menus and map, the buttons shown on the screen are a pad's, and headlights have no key. The camera part needs title build 1.0.2.1; with another one the keys work and the mouse doesn't.
+Not there yet: the pointer doesn't select things in the title's menus and map, the buttons shown on the screen are a pad's, the wheel doesn't change weapons, and the right button doesn't aim from a car (on a pad that is the button of the weapon wheel). The camera part needs title build 1.0.2.1; with another one the keys work and the mouse doesn't.
 
 ## Switches
 
