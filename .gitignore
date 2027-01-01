@@ -8,3 +8,5 @@ last-run.txt
 *.dmp
 save-*/
 .DS_Store
+engine/
+cnf/

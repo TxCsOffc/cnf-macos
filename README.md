@@ -1,46 +1,31 @@
 # cnf-macos
 
-Runs a Windows build of cnf on an Apple silicon Mac: a small `d3d12.dll` that stands between cnf and Apple's D3DMetal, and scripts that start it all in a cage of its own.
+Play cnf on an Apple silicon Mac. One script sets up everything.
 
-**No game files, no part of cnf and nothing of Apple's is included, linked or downloaded.** You need your own copies. Not affiliated with the authors of cnf, Apple, or the game's developer or publisher.
+**No game files and no part of cnf are included.** You need your own copies.
+
+## Install
+
+1. Download the [Game Porting Toolkit 4.0 beta 4](https://developer.apple.com/games/game-porting-toolkit/) from Apple (a free account is enough) and leave it in Downloads. Leave your cnf build there too.
+2. In Terminal:
+
+```sh
+cd ~ && curl -L https://github.com/TxCsOffc/cnf-macos/releases/latest/download/cnf-macos.tar.gz | tar xz && cd cnf-macos && ./install.sh
+```
+
+3. Play: `./start.sh`
+
+The script finds your game and cnf by itself. If it doesn't: `./install.sh <cnf folder or .7z> <game folder>`. It downloads [our Wine 11.23 with FEX](https://github.com/TxCsOffc/wine-fex-macos) and installs Highball.app if it isn't there: macOS starts Windows programs only through a loader Apple has signed for, and we use that one file of it.
+
+You need macOS 27 and an M3 or newer (ray tracing).
 
 ## What works
 
-Tested on one Mac (M5 Max, 48 GB, macOS 27.3) with the cnf build of 1 January 2027: story mode loads and plays, with ray tracing, mesh shaders, sound and a DualSense. With `settings/fsr3-native.ini` (1920x1240, FSR 3.1.6 only for anti-aliasing) driving by day gives 31 to 40 FPS.
+Tested on one Mac (M5 Max, 48 GB, macOS 27.3) with the cnf build of 1 January 2027: story mode loads and plays, with ray tracing, mesh shaders, sound, a DualSense, and mouse and keyboard. At 1920x1240 with FSR 3.1.6 for anti-aliasing only, driving by day gives 31 to 40 FPS.
 
-## What you need
+F11 or RB + Up opens cnf's settings, F10 its frame counter. If cnf hangs: `./stop.sh`.
 
-- An Apple silicon Mac with hardware ray tracing (M3 or newer) and macOS 27
-- A cnf build for Windows and your own copy of the game
-- Wine 11.23 for arm64 from the branch [`wine-11.23`](https://github.com/TxCsOffc/highball-engine/tree/wine-11.23) of our fork of Highball's engine: Highball's patches, moved from Wine 11.18 to 11.23. There is no ready download, it has to be built
-- Our FEX, [`macos-2612.1-5`](https://github.com/TxCsOffc/FEX/releases/tag/macos-2612.1-5) or newer: `xtajit64.dll` goes into the engine's `lib/wine/aarch64-windows`. CrossArchitecture doesn't do: cnf needs the ADX instructions, which it lacks
-- D3DMetal from Apple's Game Porting Toolkit 4.0 beta 4, from Apple
-- `brew install mingw-w64` to build the DLL
-
-## Start
-
-```sh
-cp config.example.sh config.sh   # then set the folders in it
-./build.sh                       # makes d3d12.dll
-./setup.sh                       # makes the Wine prefix and installs the DLL
-./start.sh
-./stop.sh                        # if it hangs
-```
-
-`setup.sh` adds three files to the cnf build's `bin` folder: `d3d12.dll`, `no-discard.txt` and `mouse-keyboard.ini`. `cnf.exe` and the game's files are not changed. To undo, delete those three files and the `prefix` folder here; your cnf saves and settings are in `prefix`.
-
-`cage.sb` keeps cnf and Wine off the network and out of your documents, and lets them write only to this folder, the build's `logs` and the system's caches.
-
-## What the DLL corrects
-
-| Problem | What it does |
-| --- | --- |
-| D3DMetal reads and writes textures through other formats correctly but reports that it can't, and cnf then doesn't start | reports that it can |
-| `GetResourceAllocationInfo3` with a list of formats forgets the room for compression, so a texture doesn't fit its place | asks without the list |
-| D3DMetal crashes on ray tracing structures built in reserved (tiled) buffers | gives that buffer its memory at once |
-| Apple's Metal refuses mesh shaders with more than 32 KiB of output, counted by the order the outputs are declared in | rewrites the finished DXIL with a better order, and without outputs the pixel shader doesn't read (`src/meshfit.h`) |
-| Apple's shader compiler ends with "Failed to encode." on four pixel shaders | leaves out their one discard (the fade between levels of detail). This is a workaround |
-| The Mac's one memory is counted twice, as video and as system memory | reports a smaller video memory, 55 % of the Mac's, or `CNF_SHIM_VRAM_GB` |
+`cnf.exe` and the game's files are not changed: the script puts `d3d12.dll`, `no-discard.txt` and `mouse-keyboard.ini` into cnf's `bin`. cnf has no network here, can't read your documents, and keeps its saves in this folder's `prefix`. To remove everything, delete those three files and this folder.
 
 ## Mouse and keyboard
 
@@ -71,6 +56,17 @@ In menus: the arrows or W A S D, Enter or the left button to choose, Backspace o
 
 Not there yet: the pointer doesn't select things in the title's menus and map, the buttons shown on the screen are a pad's, the wheel doesn't change weapons, and the right button doesn't aim from a car (on a pad that is the button of the weapon wheel). The camera part needs title build 1.0.2.1; with another one the keys work and the mouse doesn't.
 
+## What the DLL corrects
+
+| Problem | What it does |
+| --- | --- |
+| D3DMetal reads and writes textures through other formats correctly but reports that it can't, and cnf then doesn't start | reports that it can |
+| `GetResourceAllocationInfo3` with a list of formats forgets the room for compression, so a texture doesn't fit its place | asks without the list |
+| D3DMetal crashes on ray tracing structures built in reserved (tiled) buffers | gives that buffer its memory at once |
+| Apple's Metal refuses mesh shaders with more than 32 KiB of output, counted by the order the outputs are declared in | rewrites the finished DXIL with a better order, and without outputs the pixel shader doesn't read (`src/meshfit.h`) |
+| Apple's shader compiler ends with "Failed to encode." on four pixel shaders | leaves out their one discard (the fade between levels of detail). This is a workaround |
+| The Mac's one memory is counted twice, as video and as system memory | reports a smaller video memory, 55 % of the Mac's, or `CNF_SHIM_VRAM_GB` |
+
 ## Switches
 
 | Variable | Effect |
@@ -92,6 +88,4 @@ A compute shader in the build's `bin\swap`, named by the first 16 digits of the 
 
 ## Licence
 
-GPL-3.0. The engine it runs on is built on the work of [Highball](https://github.com/gauthierpiarrette/highball), WineHQ and FEX.
-
-From VODKA (GPL-3.0): the rule by which Apple counts a mesh shader's outputs, and what the mouse and keyboard need to know of the title, which VODKA has from Darner, `CNF-Mouse-Keyboard`, `Night6767/NativeKeyboardandMouse` and `larpcity/larp`.
+GPL-3.0. Who made what: [NOTICE.md](NOTICE.md).

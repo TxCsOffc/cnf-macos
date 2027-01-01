@@ -7,7 +7,7 @@ cd "$(dirname "$0")" && . ./env.sh || exit 1
 mkdir -p "$CNF_BUILD/logs"; [ -d "$WINEPREFIX/drive_c" ] || { mkdir -p "$WINEPREFIX"; caged "$WINE" wineboot -i >/dev/null 2>&1; }
 ln -sfn "$CNF_BUILD" "$WINEPREFIX/dosdevices/t:"; ln -sfn "$CNF_GAME" "$WINEPREFIX/dosdevices/g:"
 # one picture dot to a dot of the display; without it Wine's window has half of them
-caged "$WINE" reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /d y /f >/dev/null 2>&1; "$CNF_ENGINE/engine/bin/wineserver" -w
+caged "$WINE" reg add 'HKCU\Software\Wine\Mac Driver' /v RetinaMode /d y /f >/dev/null 2>&1; "$SERVER" -w
 # moved into place, so that a cnf that runs keeps the file it has
 cp d3d12.dll "$CNF_BUILD/bin/d3d12.new" && mv -f "$CNF_BUILD/bin/d3d12.new" "$CNF_BUILD/bin/d3d12.dll"; cp no-discard.txt "$CNF_BUILD/bin/"; [ -f "$CNF_BUILD/bin/mouse-keyboard.ini" ] || cp mouse-keyboard.ini "$CNF_BUILD/bin/"
 D="$WINEPREFIX/drive_c/users/$(id -un)/AppData/Local/cnf"; mkdir -p "$D"; [ -f "$D/settings.ini" ] || cp settings/fsr3-native.ini "$D/settings.ini"

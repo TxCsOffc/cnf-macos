@@ -1,0 +1,17 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu; sudo apt-get update -q; sudo apt-get install -qy g++-mingw-w64-x86-64 >/dev/null
+          sed -i 's/x86_64-w64-mingw32-g++/x86_64-w64-mingw32-g++-posix/' build.sh; ./build.sh; git checkout build.sh
+          mkdir -p out; git archive --prefix=cnf-macos/ HEAD | tar -x -C out; cp d3d12.dll out/cnf-macos/; tar -C out -czf cnf-macos.tar.gz cnf-macos
+          sha256sum cnf-macos.tar.gz | tee SHA256SUMS; gh release create "$GITHUB_REF_NAME" cnf-macos.tar.gz SHA256SUMS --title "$GITHUB_REF_NAME" --notes "Unpack, then run ./install.sh. See the README."
+        env: { GH_TOKEN: "${{ github.token }}" }
