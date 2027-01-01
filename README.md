@@ -6,13 +6,15 @@ Runs a Windows build of cnf on an Apple silicon Mac: a small `d3d12.dll` that st
 
 ## What works
 
-Tested on one Mac (M5 Max, 48 GB, macOS 27.3) with one build of cnf: story mode loads and plays, with ray tracing, mesh shaders, sound and a DualSense. With `settings/fsr3-native.ini` (1920x1240, FSR 3.1.6 only for anti-aliasing) driving by day gives 31 to 40 FPS.
+Tested on one Mac (M5 Max, 48 GB, macOS 27.3) with the cnf build of 1 January 2027: story mode loads and plays, with ray tracing, mesh shaders, sound and a DualSense. With `settings/fsr3-native.ini` (1920x1240, FSR 3.1.6 only for anti-aliasing) driving by day gives 31 to 40 FPS.
 
 ## What you need
 
 - An Apple silicon Mac with hardware ray tracing (M3 or newer) and macOS 27
 - A cnf build for Windows and your own copy of the game
-- A [Highball](https://github.com/gauthierpiarrette/highball) engine: arm64 Wine 11.23 with D3DMetal (Game Porting Toolkit 4.0 beta 4) and FEX. CrossArchitecture doesn't do: cnf needs the ADX instructions, which it lacks
+- Wine 11.23 for arm64 from the branch [`wine-11.23`](https://github.com/TxCsOffc/highball-engine/tree/wine-11.23) of our fork of Highball's engine: Highball's patches, moved from Wine 11.18 to 11.23. There is no ready download, it has to be built
+- Our FEX, [`macos-2612.1-5`](https://github.com/TxCsOffc/FEX/releases/tag/macos-2612.1-5) or newer: `xtajit64.dll` goes into the engine's `lib/wine/aarch64-windows`. CrossArchitecture doesn't do: cnf needs the ADX instructions, which it lacks
+- D3DMetal from Apple's Game Porting Toolkit 4.0 beta 4, from Apple
 - `brew install mingw-w64` to build the DLL
 
 ## Start
@@ -90,4 +92,6 @@ A compute shader in the build's `bin\swap`, named by the first 16 digits of the 
 
 ## Licence
 
-GPL-3.0. From VODKA (GPL-3.0): the rule by which Apple counts a mesh shader's outputs, and what the mouse and keyboard need to know of the title, which VODKA has from Darner, `CNF-Mouse-Keyboard`, `Night6767/NativeKeyboardandMouse` and `larpcity/larp`.
+GPL-3.0. The engine it runs on is built on the work of [Highball](https://github.com/gauthierpiarrette/highball), WineHQ and FEX.
+
+From VODKA (GPL-3.0): the rule by which Apple counts a mesh shader's outputs, and what the mouse and keyboard need to know of the title, which VODKA has from Darner, `CNF-Mouse-Keyboard`, `Night6767/NativeKeyboardandMouse` and `larpcity/larp`.
